@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-سایت نظریان - تک فایل پایتون
-اجرا: python nazarian.py
-آدرس: http://localhost:8080
+سایت نظریان - آماده برای Railway
+اجرا محلی: python nazarian.py
 """
 
 from http.server import HTTPServer, BaseHTTPRequestHandler
-import json
+import os
 
 HTML = r"""<!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -20,15 +19,12 @@ HTML = r"""<!DOCTYPE html>
   :root {
     --bg: #07060f;
     --surface: #12101c;
-    --surface2: #1a1729;
     --border: rgba(255,255,255,0.07);
     --text: #f4f2ff;
     --muted: #9b95b8;
     --pink: #ff2d6a;
     --orange: #ff8c32;
     --purple: #8b5cf6;
-    --cyan: #22d3ee;
-    --glow-pink: 0 0 60px rgba(255,45,106,0.35);
   }
 
   * { margin:0; padding:0; box-sizing:border-box; }
@@ -46,7 +42,6 @@ HTML = r"""<!DOCTYPE html>
     position: relative;
   }
 
-  /* Background grid + orbs */
   .bg {
     position: fixed;
     inset: 0;
@@ -79,7 +74,6 @@ HTML = r"""<!DOCTYPE html>
     text-align: center;
   }
 
-  /* Header */
   .badge {
     display: inline-flex;
     align-items: center;
@@ -92,7 +86,6 @@ HTML = r"""<!DOCTYPE html>
     padding: 6px 14px;
     border-radius: 999px;
     margin-bottom: 1.75rem;
-    letter-spacing: 0.02em;
   }
 
   .badge span {
@@ -120,7 +113,6 @@ HTML = r"""<!DOCTYPE html>
     background-clip: text;
   }
 
-  /* Counter card */
   .card {
     background: linear-gradient(160deg, rgba(26,23,41,0.95), rgba(18,16,28,0.98));
     border: 1px solid var(--border);
@@ -129,9 +121,7 @@ HTML = r"""<!DOCTYPE html>
     margin-bottom: 2rem;
     position: relative;
     overflow: hidden;
-    box-shadow:
-      0 25px 50px rgba(0,0,0,0.45),
-      inset 0 1px 0 rgba(255,255,255,0.04);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
   }
 
   .card::before {
@@ -145,7 +135,6 @@ HTML = r"""<!DOCTYPE html>
   .card-label {
     font-size: 0.9rem;
     color: var(--muted);
-    font-weight: 400;
     margin-bottom: 0.6rem;
   }
 
@@ -153,13 +142,11 @@ HTML = r"""<!DOCTYPE html>
     font-size: clamp(4.8rem, 20vw, 7.2rem);
     font-weight: 900;
     line-height: 1;
-    letter-spacing: -0.02em;
     background: linear-gradient(180deg, #ffffff 0%, #ff8c32 45%, #ff2d6a 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
     display: inline-block;
-    transition: transform 0.15s;
   }
 
   .count.bump {
@@ -179,7 +166,6 @@ HTML = r"""<!DOCTYPE html>
     color: var(--muted);
   }
 
-  /* Main button */
   .btn {
     position: relative;
     display: inline-flex;
@@ -197,9 +183,7 @@ HTML = r"""<!DOCTYPE html>
     color: #fff;
     cursor: pointer;
     background: linear-gradient(135deg, #ff2d6a 0%, #ff5e3a 50%, #ff8c32 100%);
-    box-shadow:
-      0 12px 32px rgba(255,45,106,0.4),
-      0 0 0 0 rgba(255,45,106,0.3);
+    box-shadow: 0 12px 32px rgba(255,45,106,0.4);
     transition: transform 0.18s, box-shadow 0.18s;
     overflow: hidden;
     -webkit-tap-highlight-color: transparent;
@@ -217,16 +201,12 @@ HTML = r"""<!DOCTYPE html>
 
   .btn:hover {
     transform: translateY(-3px) scale(1.02);
-    box-shadow:
-      0 18px 40px rgba(255,45,106,0.5),
-      0 0 0 5px rgba(255,45,106,0.12);
+    box-shadow: 0 18px 40px rgba(255,45,106,0.5), 0 0 0 5px rgba(255,45,106,0.12);
   }
 
   .btn:hover::after { transform: translateX(120%); }
 
-  .btn:active {
-    transform: translateY(1px) scale(0.98);
-  }
+  .btn:active { transform: translateY(1px) scale(0.98); }
 
   .btn.flash {
     animation: flash 0.45s ease;
@@ -241,10 +221,8 @@ HTML = r"""<!DOCTYPE html>
   .btn-icon {
     font-size: 1.45em;
     line-height: 1;
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25));
   }
 
-  /* Floating cocks decoration */
   .deco {
     position: fixed;
     font-size: 1.8rem;
@@ -254,7 +232,6 @@ HTML = r"""<!DOCTYPE html>
     user-select: none;
   }
 
-  /* Particles */
   .p {
     position: fixed;
     pointer-events: none;
@@ -269,7 +246,6 @@ HTML = r"""<!DOCTYPE html>
     100% { opacity:0; transform: translate(var(--x), var(--y)) scale(0.25) rotate(var(--r)); }
   }
 
-  /* Toast */
   .toast {
     position: fixed;
     bottom: 2.2rem;
@@ -289,7 +265,6 @@ HTML = r"""<!DOCTYPE html>
 
   .toast.on { transform: translateX(-50%) translateY(0); }
 
-  /* Confetti canvas */
   #c {
     position: fixed;
     inset: 0;
@@ -316,7 +291,6 @@ HTML = r"""<!DOCTYPE html>
   <div class="grid"></div>
   <canvas id="c"></canvas>
 
-  <!-- subtle background decorations -->
   <div class="deco" style="top:8%;right:6%;transform:rotate(25deg)">🍆</div>
   <div class="deco" style="top:18%;left:7%;transform:rotate(-20deg);font-size:1.4rem">🍆</div>
   <div class="deco" style="bottom:14%;right:10%;transform:rotate(15deg);font-size:1.5rem">🍆</div>
@@ -379,7 +353,6 @@ function resize() {
 resize();
 addEventListener('resize', resize);
 
-/* confetti */
 let parts = [];
 const colors = ['#ff2d6a','#ff8c32','#8b5cf6','#22d3ee','#facc15','#fff'];
 
@@ -418,7 +391,6 @@ function tick() {
   if (parts.length) requestAnimationFrame(tick);
 }
 
-/* emoji fly */
 const emos = ['🍆','💥','🔥','🚀','😂','🥵','⚡','💀','🎉'];
 
 function flyEmojis(x, y) {
@@ -439,7 +411,6 @@ function flyEmojis(x, y) {
   }
 }
 
-/* milestones */
 const ms = {
   5: '۵ تا رفت 🍆',
   10: 'ده‌تایی شد!',
@@ -488,25 +459,30 @@ btn.addEventListener('click', e => {
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
+        data = HTML.encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Content-Length", str(len(HTML.encode("utf-8"))))
+        self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
-        self.wfile.write(HTML.encode("utf-8"))
+        self.wfile.write(data)
 
     def log_message(self, fmt, *args):
         print(f"[{self.log_date_time_string()}] {args[0]}")
 
 
 if __name__ == "__main__":
-    port = 8080
-    server = HTTPServer(("", port), Handler)
+    # Railway پورت را از متغیر محیطی PORT می‌دهد
+    port = int(os.environ.get("PORT", 8080))
+
+    # باید روی 0.0.0.0 گوش دهد تا Railway بتواند به آن وصل شود
+    server = HTTPServer(("0.0.0.0", port), Handler)
+
     print("=" * 42)
     print("  سایت نظریان آماده است")
-    print(f"  http://localhost:{port}")
-    print("  برای توقف: Ctrl+C")
+    print(f"  پورت: {port}")
     print("=" * 42)
+
     try:
         server.serve_forever()
     except KeyboardInterrupt:
