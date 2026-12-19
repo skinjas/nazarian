@@ -187,7 +187,7 @@ HTML = r"""<!DOCTYPE html>
   <div class="deco" style="top:55%;left:4%;transform:rotate(-15deg);font-size:1.3rem">🍆</div>
 
   <div class="wrap">
-    <div class="badge"><span></span> سایت نظریان</div>
+    <div class="badge"><span></span>بکن های نظریان </div>
     <h1>«تعداد کیر های رفته دهن نظریان»</h1>
     <div class="card">
       <div class="card-label">تا این لحظه رفته</div>
