@@ -198,7 +198,7 @@ HTML = r"""<!DOCTYPE html>
       <span class="btn-icon">🍆</span>
       <span>یکی دیگه بفرست تو دهنش</span>
     </button>
-    <div class="foot">هر کلیک ذخیره می‌شه · با رفرش از بین نمی‌ره</div>
+    <div class="foot">نظریان دلش کیر میخواد ادامه بده</div>
   </div>
   <div class="toast" id="t"></div>
 
